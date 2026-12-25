@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111016">
+<title>MENNORA — Your Study Space</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+:root{
+  --bg:#100f16;--panel:rgba(255,255,255,.055);--panel2:#201b29;--text:#fff8ff;
+  --muted:#b9adc5;--pink:#f19ac2;--purple:#b99bea;--line:rgba(226,194,255,.16);
+  --shadow:0 24px 80px rgba(0,0,0,.34);--accent:linear-gradient(120deg,#f0a5d9,#b69cf0);
+}
+body.light{
+  --bg:#f7f2fa;--panel:rgba(255,255,255,.78);--panel2:#fff;--text:#2a2132;
+  --muted:#786d83;--line:rgba(120,85,150,.18);--shadow:0 22px 65px rgba(70,40,90,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;transition:background .3s,color .3s;overflow-x:hidden}
+button,input,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.bg-glow{position:fixed;width:430px;height:430px;border-radius:50%;filter:blur(125px);opacity:.19;pointer-events:none;z-index:-1}
+.glow-a{background:#963cff;top:-170px;right:-120px}.glow-b{background:#ec55aa;bottom:-210px;left:-160px}
+header{position:fixed;z-index:50;top:16px;left:4%;width:92%;display:flex;align-items:center;justify-content:space-between;padding:13px 22px;border:1px solid var(--line);border-radius:22px;background:rgba(25,21,34,.78);backdrop-filter:blur(22px);box-shadow:var(--shadow)}
+body.light header{background:rgba(255,255,255,.84)}
+.brand{font-size:22px;font-weight:800;letter-spacing:3px;color:var(--pink)}.brand span{color:var(--purple)}
+nav{display:flex;align-items:center;gap:22px}nav button,.plain-btn{border:0;background:none;color:var(--muted);font-size:13px;transition:.2s}nav button:hover,nav button.active{color:var(--pink)}
+.header-actions{display:flex;align-items:center;gap:9px}
+.icon-btn,.menu-btn{border:1px solid var(--line);border-radius:30px;background:var(--panel);color:var(--text);padding:9px 13px}
+.menu-btn{display:none}
+.page{display:none;min-height:100vh;padding:125px 8% 65px;animation:fade .45s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.home{position:relative;display:none;align-items:center;overflow:hidden;padding-top:130px}
+.home.active{display:flex}
+.home-copy{position:relative;z-index:2;width:58%}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--purple)}
+.hero-title{font:700 clamp(58px,8vw,108px)/1.02 'Playfair Display',serif;letter-spacing:2px;color:var(--pink);text-shadow:0 0 42px #d46cba44;margin:18px 0}
+.hero-subtitle{font-size:clamp(17px,2vw,23px);color:var(--muted);margin:0 0 30px}
+.primary-btn{border:1px solid #f8c8ef;border-radius:50px;padding:15px 29px;background:var(--accent);color:#24172d;font-weight:800;box-shadow:0 0 32px #ba82e955;transition:.25s}
+.primary-btn:hover{transform:translateY(-3px);box-shadow:0 0 48px #e99ce988}
+.secondary-btn{border:1px solid var(--line);border-radius:50px;padding:14px 22px;background:var(--panel);color:var(--text);font-weight:700}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-points{display:flex;flex-wrap:wrap;gap:22px;margin-top:55px;color:var(--muted);font-size:12px}
+.hero-points span{display:flex;gap:7px;align-items:center}
+.art{position:absolute;width:48%;height:560px;right:-1%;top:50%;transform:translateY(-50%);perspective:900px}
+.planet{position:absolute;width:min(350px,70vw);height:min(350px,70vw);right:10%;top:17%;border-radius:50%;background:radial-gradient(circle at 28% 24%,#fff 0%,#dcc6ff 5%,#9871d2 22%,#40305c 54%,#171323 80%);box-shadow:inset -30px -25px 60px #090710,inset 10px 10px 35px #edc9ff,0 0 60px #9c68e988,0 0 130px #a24dff33;animation:float 7s ease-in-out infinite}
+.planet:before{content:"";position:absolute;inset:-4px;border:2px solid #e7b9ff99;border-radius:50%;filter:blur(2px)}
+.orbit{position:absolute;width:500px;height:155px;top:38%;right:-3%;border:3px solid #e9a7ff;border-left-color:transparent;border-bottom-color:#ca84ff33;border-radius:50%;transform:rotate(-28deg);box-shadow:0 0 15px #d99aff,inset 0 0 10px #c184ff;animation:orbit 8s ease-in-out infinite}
+.bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,#d8c0ff 8%,#9367d7 35%,#39274f 75%,#100d1a 100%);box-shadow:inset -10px -12px 22px #110b20,inset 5px 5px 15px #f1d4ff,0 0 25px #b87bff88;animation:float 6s ease-in-out infinite}
+.b1{width:85px;height:85px;top:8%;left:8%}.b2{width:125px;height:125px;bottom:6%;left:25%;animation-delay:-2s}.b3{width:48px;height:48px;top:22%;right:2%;animation-delay:-3s}
+.orb-pink{position:absolute;width:130px;height:130px;right:0;bottom:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff1fc,#e76dbb 30%,#79417e 65%,#211326);box-shadow:0 0 55px #e85ab777;animation:float 8s infinite}
+.spark{position:absolute;color:#f4b7ff;font-size:34px;text-shadow:0 0 20px #e6a5ff;animation:pulse 3s infinite}.s1{top:20%;left:42%}.s2{bottom:18%;right:20%;font-size:22px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-19px)}}
+@keyframes orbit{0%,100%{transform:rotate(-28deg) translateY(0)}50%{transform:rotate(-23deg) translateY(-14px)}}
+@keyframes pulse{50%{opacity:.4;transform:scale(.7)}}
+.section-head{font:700 clamp(34px,5vw,56px) 'Playfair Display',serif;margin:12px 0}
+.description{max-width:680px;color:var(--muted);line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}
+.card{padding:25px;border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);transition:.25s}
+.card:hover{transform:translateY(-5px);border-color:#b99bea88}
+.card-icon{font-size:27px;margin-bottom:13px}.card h3{margin:7px 0 9px}.card p{font-size:13px;line-height:1.75;color:var(--muted)}
+.auth-shell{max-width:610px;margin:8px auto;padding:clamp(22px,4vw,38px);border:1px solid var(--line);border-radius:28px;background:var(--panel);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.auth-top{text-align:center;margin-bottom:27px}.auth-top .brand{display:inline-block;margin-bottom:15px}.auth-top h2{font:700 34px 'Playfair Display',serif;margin:8px 0}.auth-top p{color:var(--muted);font-size:13px;line-height:1.6}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.field{margin:11px 0}.field.full{grid-column:1/-1}
+.field label{display:block;margin:0 0 8px;color:var(--muted);font-size:12px;font-weight:700}
+.field input,.field select{width:100%;padding:14px 15px;border-radius:13px;border:1px solid var(--line);outline:none;background:var(--panel2);color:var(--text)}
+.field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #b99bea22}
+.field select option{background:#211b2c;color:#fff}
+.help{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+.system-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.system-option{position:relative}
+.system-option input{position:absolute;opacity:0;pointer-events:none}
+.system-option label{display:flex;align-items:center;gap:10px;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);cursor:pointer;color:var(--text);font-weight:700}
+.system-option label:before{content:"";width:16px;height:16px;border:1px solid var(--muted);border-radius:50%;box-shadow:inset 0 0 0 4px var(--panel2)}
+.system-option input:checked+label{border-color:var(--pink);background:#d88bc31a}
+.system-option input:checked+label:before{background:var(--pink);border-color:var(--pink)}
+.form-note{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:11px;line-height:1.6}
+.form-error{min-height:18px;color:#ff9fbd;font-size:12px;margin:10px 0}
+.full-btn{width:100%}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.dash-head h2{font:700 clamp(30px,4vw,43px) 'Playfair Display',serif;margin:9px 0}
+.profile-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.chip{border:1px solid var(--line);border-radius:30px;padding:7px 11px;background:var(--panel);font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}
+.stat{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.stat strong{display:block;color:var(--pink);font-size:29px}.stat span{font-size:11px;color:var(--muted)}
+.dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.progress-track{height:9px;border-radius:30px;background:var(--panel2);overflow:hidden;margin:17px 0}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#e783c2,#a98be9);border-radius:30px;transition:.3s}
+.task-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--line)}
+.task-row input{accent-color:#bd91ee}.task-name{flex:1;overflow-wrap:anywhere}.task-row.done .task-name{text-decoration:line-through;opacity:.45}
+.delete-task{border:0;background:none;color:#e98cb4;font-size:20px}
+.add-task{display:flex;gap:9px;margin-top:18px}.add-task input{min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text)}
+.small-btn{border:0;border-radius:12px;background:var(--purple);color:#21162e;padding:11px 16px;font-weight:800}
+.empty-state{padding:20px 5px;color:var(--muted);font-size:13px;text-align:center}
+.schedule-line{display:flex;justify-content:space-between;gap:15px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.schedule-line strong{color:var(--text)}
+.reminder{margin-top:27px;padding:17px;border-radius:16px;background:linear-gradient(120deg,#eaa4df22,#b89aee22);border:1px solid var(--line);line-height:1.7;color:var(--muted);font-size:13px}
+.planner-form{display:grid;grid-template-columns:1.4fr 1fr .7fr auto;gap:9px;margin-top:16px}
+.planner-form input,.time-controls input{min-width:0;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text)}
+.time-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.time-controls label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:7px}
+.schedule-box{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.schedule-item{display:grid;grid-template-columns:105px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.schedule-item:last-child{border-bottom:0}
+.schedule-time{color:var(--pink);font-weight:800}
+.schedule-break{color:var(--muted);font-style:italic}
+.evaluation{display:none;margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#eaa4df22,#b89aee22);line-height:1.7}
+.evaluation.show{display:block}.evaluation strong{color:var(--pink)}
+.timer-card{margin-top:18px}.timer-display{font-size:clamp(42px,8vw,66px);font-weight:800;letter-spacing:3px;text-align:center;color:var(--pink);padding:18px 0 8px;font-variant-numeric:tabular-nums}.timer-status{text-align:center;color:var(--muted);font-size:12px;min-height:20px}.timer-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:14px 0}.timer-controls button{min-width:105px}.timer-select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);margin-top:8px}
+.task-meta{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.planner-form select{min-width:0;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text)}
+.day-title{margin:14px 0 2px;color:var(--purple);font-size:12px;font-weight:800}
+.week-card{margin-top:18px}.week-card:hover{transform:none}
+.week-scroll{overflow-x:auto;margin-top:16px;padding-bottom:8px}
+.week-chart{display:grid;grid-template-columns:62px repeat(7,minmax(86px,1fr));min-width:680px}
+.week-day{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:8px 2px;border-radius:10px}
+.week-day small{display:block;font-size:9px;font-weight:600;color:var(--pink);margin-top:2px;min-height:12px}
+.week-day.today{background:#b99bea33;color:var(--text)}
+.week-hours,.week-col{position:relative;margin-top:14px}
+.week-col{border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% var(--hour)}
+.week-col.today{background-color:#b99bea12}
+.week-hour{position:absolute;right:8px;transform:translateY(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+.week-block{position:absolute;left:3px;right:3px;overflow:hidden;padding:4px 6px;border-radius:9px;color:#2d2438;font-size:11px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.week-block small{display:block;font-size:9px;font-weight:600;opacity:.75}
+.now-line{position:absolute;left:0;right:0;height:2px;background:var(--pink);box-shadow:0 0 8px var(--pink);z-index:2;pointer-events:none}
+.week-block.done{opacity:.45;text-decoration:line-through}
+@media(max-width:650px){.planner-form{grid-template-columns:1fr}.schedule-item{grid-template-columns:85px 1fr}.schedule-item .task-meta{grid-column:2}}
+
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:25px 8%;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.hidden{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}.art{right:-17%;opacity:.55}.home-copy{width:70%}}
+@media(max-width:650px){
+ header{top:9px;left:3%;width:94%;padding:11px 13px}.brand{font-size:18px}
+ nav{display:none;position:absolute;top:58px;left:0;width:100%;padding:17px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;flex-direction:column}
+ nav.open{display:flex}.menu-btn{display:block}.icon-btn{padding:8px 10px}
+ .page{padding:105px 6% 48px}.home{padding-top:120px}.home-copy{width:100%}.hero-title{font-size:54px}.art{right:-53%;opacity:.35}.hero-points{gap:12px;margin-top:35px}
+ .grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{grid-template-columns:1fr}.auth-shell{padding:22px}
+ footer{padding:22px 6%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg-glow glow-a"></div><div class="bg-glow glow-b"></div>
+<header>
+  <a href="#" class="brand" onclick="showPage('home');return false">✦ MENNORA<span>.</span></a>
+  <nav id="navigation">
+    <button class="active" onclick="showPage('home')">Home</button>
+    <button onclick="showPage('features')">Features</button>
+    <button onclick="showPage('about')">About</button>
+    <button onclick="showPage('contact')">Contact</button>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle color theme">☀ Light</button>
+    <button class="menu-btn" onclick="toggleMenu()" aria-label="Open navigation">☰</button>
+  </div>
+</header>
+
+<main id="home" class="page home active">
+  <div class="home-copy">
+    <div class="eyebrow">YOUR PERSONAL STUDY SPACE</div>
+    <h1 class="hero-title">MENNORA</h1>
+    <p class="hero-subtitle">Dream it. Plan it. Achieve it. 🎯</p>
+    <div class="hero-actions">
+      <button class="primary-btn" onclick="startRegistration()">Get Started <span aria-hidden="true">→</span></button>
+      <button class="secondary-btn" onclick="showPage('features')">Explore more ↓</button>
+      <button class="plain-btn hidden" id="newProfileBtn" type="button" onclick="newProfile()">Use a different profile</button>
+    </div>
+    <div class="hero-points"><span>✧ Plan your study</span><span>✧ Track your progress</span><span>✧ Reach your goals</span></div>
+  </div>
+  <div class="art" aria-hidden="true"><div class="planet"></div><div class="orbit"></div><div class="bubble b1"></div><div class="bubble b2"></div><div class="bubble b3"></div><div class="orb-pink"></div><div class="spark s1">✦</div><div class="spark s2">✧</div></div>
+</main>
+
+<section id="features" class="page">
+  <div class="eyebrow">WHAT MENNORA OFFERS</div><h2 class="section-head">A calmer way to reach your goals.</h2>
+  <p class="description">A beautiful space to organize your subjects, build steady habits, and see your progress one step at a time.</p>
+  <div class="grid">
+    <article class="card"><div class="card-icon">📚</div><h3>Smart study planning</h3><p>Keep your study tasks in one clear place and decide what matters today.</p></article>
+    <article class="card"><div class="card-icon">✓</div><h3>Task management</h3><p>Add tasks, mark them complete, and keep your daily plan organized.</p></article>
+    <article class="card"><div class="card-icon">✧</div><h3>Progress tracking</h3><p>See your completed tasks and celebrate every bit of progress.</p></article>
+    <article class="card"><div class="card-icon">⏰</div><h3>Study routine</h3><p>Build a balanced routine that gives each subject its own time.</p></article>
+    <article class="card"><div class="card-icon">🌙</div><h3>Your own space</h3><p>Switch between light and dark themes to suit your preference.</p></article>
+    <article class="card"><div class="card-icon">🎯</div><h3>Personal goals</h3><p>Keep your goals visible and move towards them at your own pace.</p></article>
+  </div>
+  <p style="margin-top:32px"><button class="primary-btn" onclick="startRegistration()">Start your journey →</button></p>
+</section>
+
+<section id="about" class="page">
+  <div class="eyebrow">THE STORY BEHIND MENNORA</div><h2 class="section-head">Make space for your dreams.</h2>
+  <div class="card" style="max-width:850px;margin-top:30px">
+    <h3 style="font:700 25px 'Playfair Display',serif;color:var(--pink)">Why MENNORA?</h3>
+    <p class="description">MENNORA is built around one simple idea: studying can feel more organized, more peaceful, and less overwhelming. It brings your tasks and goals together in one thoughtful space, helping you focus on what matters. Your journey is made of small steps. Make every step count.</p>
+    <h3 style="font:700 22px 'Playfair Display',serif;color:var(--purple)">Dream it. Plan it. Achieve it.</h3>
+  </div>
+</section>
+
+<section id="contact" class="page">
+  <div class="eyebrow">WE'D LOVE TO HEAR FROM YOU</div><h2 class="section-head">Let's stay connected.</h2>
+  <p class="description">Have an idea or suggestion? Write it here. This demo form only shows a confirmation on this device; it does not send email.</p>
+  <form class="card" id="contactForm" style="max-width:650px;margin-top:28px">
+    <div class="field"><label for="contactName">Your name</label><input id="contactName" required maxlength="70" placeholder="Enter your name"></div>
+    <div class="field"><label for="contactEmail">Your email</label><input id="contactEmail" type="email" required placeholder="name@example.com"></div>
+    <div class="field"><label for="contactMessage">Your message</label><input id="contactMessage" required maxlength="500" placeholder="Write your message..."></div>
+    <button class="primary-btn" type="submit">Send message →</button><p class="form-error" id="contactResult" role="status"></p>
+  </form>
+</section>
+
+<section id="auth" class="page">
+  <div class="auth-shell">
+    <div class="auth-top"><div class="brand">✦ MENNORA<span>.</span></div><div class="eyebrow">LET'S PERSONALIZE YOUR SPACE</div><h2>Create your student profile</h2><p>Tell us a little about your study stage so MENNORA can organize your space.</p></div>
+    <form id="profileForm">
+      <div class="form-grid">
+        <div class="field full"><label for="studentName">Full name</label><input id="studentName" autocomplete="name" maxlength="70" required placeholder="Your name"></div>
+        <div class="field full"><label for="studentContact">Email or phone number</label><input id="studentContact" autocomplete="email" maxlength="120" required placeholder="name@example.com or phone number"><p class="help">Enter either an email address or a phone number.</p></div>
+        <div class="field full"><label for="country">Country</label><select id="country" required><option value="">Choose your country</option><option>Egypt</option><option>Saudi Arabia</option><option>United Arab Emirates</option><option>Kuwait</option><option>Qatar</option><option>Jordan</option><option>Morocco</option><option>Algeria</option><option>Tunisia</option><option>Other</option></select></div>
+        <div class="field full"><label for="schoolYear">School year</label><select id="schoolYear" required><option value="">Choose your year</option><option value="First Year of Secondary School">First Year of Secondary School — أولى ثانوي</option><option value="Second Year of Secondary School">Second Year of Secondary School — تانية ثانوي</option><option value="Third Year of Secondary School">Third Year of Secondary School — تالتة ثانوي</option></select><p class="help">The available choices start from First Year of Secondary School.</p></div>
+        <div class="field full"><label>Education system</label><div class="system-options">
+          <div class="system-option"><input type="radio" name="system" id="bac" value="Baccalaureate" required><label for="bac">🎓 Baccalaureate</label></div>
+          <div class="system-option"><input type="radio" name="system" id="general" value="General Secondary"><label for="general">📘 General Secondary</label></div>
+        </div><p class="help">Choose the system you study under.</p></div>
+      </div>
+      <div class="form-note">This is an early local prototype. Your profile and tasks are saved in this browser on this device only. Use test details for now; this is not a secure online account system.</div>
+      <p class="form-error" id="profileError" role="alert"></p>
+      <button type="submit" class="primary-btn full-btn">Create my study space →</button>
+    </form>
+    <p style="text-align:center;margin:18px 0 0"><button class="plain-btn" onclick="showPage('home')">← Back to home</button></p>
+  </div>
+</section>
+
+<section id="dashboard" class="page">
+  <div class="dash-head">
+    <div><div class="eyebrow">YOUR PERSONAL SPACE</div><h2>Welcome, <span id="welcomeName">Student</span> ✨</h2><div class="description" id="todayDate"></div><div class="profile-chips" id="profileChips"></div><div class="chip" id="nowNext" role="status" style="display:inline-block;margin-top:10px"></div></div>
+    <button class="secondary-btn" onclick="logout()">Log out ↗</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="totalTasks">0</strong><span>Total tasks</span></div>
+    <div class="stat"><strong id="doneTasks">0</strong><span>Completed tasks</span></div>
+    <div class="stat"><strong id="progressNumber">0%</strong><span>Your progress</span></div>
+  </div>
+  <div class="dash-grid">
+    <div class="card">
+      <h3>My subjects & lessons ✨</h3><p style="color:var(--muted);font-size:12px">Write each subject and how long you want to study it.</p>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="taskList"></div>
+      <form class="planner-form" id="addTaskForm">
+        <input id="newTask" maxlength="100" aria-label="Subject or lesson" placeholder="Subject / lesson name" required>
+        <select id="newTaskDay" aria-label="Study day"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option></select>
+        <input id="newTaskMinutes" type="number" min="5" max="600" step="5" value="60" aria-label="Study duration in minutes" required>
+        <button class="small-btn" type="submit">+ Add</button>
+      </form>
+      <p class="help">Duration is in minutes (for example, 60 = one hour).</p>
+    </div>
+    <div class="card">
+      <h3>Build my study schedule 🗓️</h3>
+      <p style="color:var(--muted);font-size:12px">Choose when you are free. MENNORA will arrange your subjects in order and add short breaks.</p>
+      <div class="time-controls">
+        <div><label for="studyStart">START TIME</label><input id="studyStart" type="time" value="16:00"></div>
+        <div><label for="studyEnd">FINISH BY</label><input id="studyEnd" type="time" value="21:00"></div>
+      </div>
+      <button class="primary-btn full-btn" type="button" onclick="arrangeSchedule()">Arrange my week ✨</button>
+      <div id="scheduleList" class="schedule-box"><div class="empty-state">Add your subjects, then arrange your week.</div></div>
+      <div class="reminder">💜 A 10-minute break is added after each 50 minutes of studying.</div>
+    </div>
+  </div>
+  <div class="card week-card">
+    <h3>My weekly timetable 📊</h3>
+    <p style="color:var(--muted);font-size:12px">Your days and study hours at a glance. Saved automatically and repeats every week. On a phone, swipe sideways to see it all.</p>
+    <select id="weekSelect" class="timer-select" aria-label="Choose a week"><option value="">This week</option></select>
+    <p class="help" id="weekTotal"></p>
+    <div class="week-scroll"><div class="week-chart" id="weekChart"></div></div>
+  </div>
+  <div class="card timer-card">
+    <h3>Focus timer ⏳</h3>
+    <p style="color:var(--muted);font-size:12px">Choose a subject and start your session. MENNORA will play a soft sound when the time ends.</p>
+    <label for="timerTask" class="help">SUBJECT TO STUDY</label>
+    <select id="timerTask" class="timer-select"><option value="">Add a subject first</option></select>
+    <div class="timer-display" id="timerDisplay">60:00</div>
+    <div class="timer-status" id="timerStatus" role="status">Ready when you are ✨</div>
+    <div class="timer-controls">
+      <button class="primary-btn" id="timerStart" type="button" onclick="startFocusTimer()">Start</button>
+      <button class="secondary-btn" type="button" onclick="pauseFocusTimer()">Pause</button>
+      <button class="secondary-btn" type="button" onclick="resetFocusTimer()">Reset</button>
+    </div>
+    <div class="timer-controls">
+      <button class="small-btn" type="button" onclick="startBreakTimer()">Start 10-min break ☕</button>
+      <button class="secondary-btn" type="button" onclick="markTimerTaskDone()">Mark subject complete ✓</button>
+    </div>
+    <p class="help">The sound works while this page is open. Your browser may pause timers when the page is closed.</p>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>End-of-day review 🌟</h3>
+    <p style="color:var(--muted);font-size:12px">When you finish, ask MENNORA to review what you completed.</p>
+    <button class="secondary-btn" type="button" onclick="evaluateDay()">Finish my day & get evaluation</button>
+    <div id="evaluation" class="evaluation" role="status"></div>
+  </div>
+</section>
+
+<footer><span>✦ MENNORA — Dream it. Plan it. Achieve it.</span><span>Made for your dreams. © 2026</span></footer>
+
+<script>
+const pages = document.querySelectorAll('.page');
+const nav = document.getElementById('navigation');
+const PROFILE_KEY = 'mennoraDemoProfile';
+const LOGOUT_KEY = 'mennoraLoggedOut';
+const TIMES_KEY = 'mennoraStudyTimes';
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const WEEK_ORDER = [6,0,1,2,3,4,5];
+const BLOCK_COLORS = ['#d9c8f5','#f6cade','#c5e3f6','#cdebd8','#fbe3bd','#f7d0c4','#cfd6f7','#e4efc0'];
+let currentProfile = null;
+let tasks = [];
+let timerRemaining = 3600;
+let timerInterval = null;
+let timerEndsAt = null;
+let timerMode = 'study';
+let audioContext = null;
+
+function showPage(id){
+  pages.forEach(page=>page.classList.remove('active'));
+  const target=document.getElementById(id);
+  if(target) target.classList.add('active');
+  nav.classList.remove('open');
+  document.querySelectorAll('nav button').forEach(button=>{
+    button.classList.toggle('active',button.getAttribute('onclick')===`showPage('${id}')`);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='dashboard') renderTasks();
+}
+function savedProfile(){
+  try{
+    const p=JSON.parse(localStorage.getItem(PROFILE_KEY));
+    return p&&p.name&&p.contact?p:null;
+  }catch{return null}
+}
+function openProfile(profile){
+  currentProfile=profile;
+  shownDay=new Date().getDay();
+  tasks=loadTasks();
+  rollWeek();
+  autoArrange();
+  saveTasks();
+  localStorage.removeItem(LOGOUT_KEY);
+  document.getElementById('newProfileBtn').classList.remove('hidden');
+  document.getElementById('newTaskDay').value=String(new Date().getDay());
+  enterDashboard();
+}
+function startRegistration(){
+  const profile=currentProfile||savedProfile();
+  if(profile){openProfile(profile);return;}
+  newProfile();
+}
+function newProfile(){
+  stopTimerInterval();timerMode='study';
+  document.getElementById('profileForm').reset();
+  document.getElementById('profileError').textContent='';
+  showPage('auth');
+}
+function toggleMenu(){nav.classList.toggle('open')}
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  const light=document.body.classList.contains('light');
+  localStorage.setItem('mennoraTheme',light?'light':'dark');
+  document.getElementById('themeBtn').textContent=light?'☾ Dark':'☀ Light';
+}
+if(localStorage.getItem('mennoraTheme')==='light'){
+  document.body.classList.add('light');
+  document.getElementById('themeBtn').textContent='☾ Dark';
+}
+function validEmailOrPhone(value){
+  const v=value.trim();
+  const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const digits=v.replace(/\D/g,'');
+  const phone=/^[+()\d\s.-]+$/.test(v)&&digits.length>=7&&digits.length<=15;
+  return email||phone;
+}
+document.getElementById('profileForm').addEventListener('submit',function(event){
+  event.preventDefault();
+  const name=document.getElementById('studentName').value.trim();
+  const contact=document.getElementById('studentContact').value.trim();
+  const country=document.getElementById('country').value;
+  const schoolYear=document.getElementById('schoolYear').value;
+  const system=document.querySelector('input[name="system"]:checked')?.value;
+  const error=document.getElementById('profileError');
+  error.textContent='';
+  if(!name||!contact||!country||!schoolYear||!system){
+    error.textContent='Please complete all the fields to continue.';
+    return;
+  }
+  if(!validEmailOrPhone(contact)){
+    error.textContent='Please enter a valid email address or phone number.';
+    return;
+  }
+  const profile={name,contact,country,schoolYear,system};
+  try{
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+    openProfile(profile);
+  }catch(err){
+    error.textContent='Your browser could not save this profile. Please check browser storage settings.';
+  }
+});
+function enterDashboard(){
+  if(!currentProfile)return;
+  document.getElementById('welcomeName').textContent=currentProfile.name;
+  const chips=document.getElementById('profileChips');
+  chips.replaceChildren();
+  [currentProfile.country,currentProfile.schoolYear,currentProfile.system].forEach(value=>{
+    const chip=document.createElement('span');chip.className='chip';chip.textContent=value;chips.appendChild(chip);
+  });
+  showPage('dashboard');
+}
+function taskStorageKey(){
+  const identity=(currentProfile?.contact||'guest').trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,60);
+  return 'mennoraTasks_'+identity;
+}
+function loadTasks(){
+  try{return JSON.parse(localStorage.getItem(taskStorageKey())||'[]').map(task=>({...task,minutes:Number(task.minutes)||60,start:task.start??null,end:task.end??null,day:Number.isInteger(task.day)?task.day:new Date().getDay()}))}catch{return []}
+}
+function saveTasks(){
+  localStorage.setItem(taskStorageKey(),JSON.stringify(tasks));
+}
+function weekKey(){
+  const d=new Date();
+  d.setDate(d.getDate()-(d.getDay()+1)%7); // the week starts on Saturday
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function loadHistory(){
+  try{return JSON.parse(localStorage.getItem(taskStorageKey()+'_history'))||{}}catch{return {}}
+}
+// When a new week begins: keep a copy of the finished week, then clear only the check marks.
+function rollWeek(){
+  if(!currentProfile)return false;
+  const key=taskStorageKey()+'_week',saved=localStorage.getItem(key),now=weekKey();
+  if(saved===now)return false;
+  if(saved&&tasks.length){
+    const history=loadHistory();
+    history[saved]=tasks.map(task=>({...task}));
+    localStorage.setItem(taskStorageKey()+'_history',JSON.stringify(history));
+    tasks.forEach(task=>task.done=false);
+    saveTasks();
+  }
+  localStorage.setItem(key,now);
+  return Boolean(saved);
+}
+function updateWeekOptions(){
+  const select=document.getElementById('weekSelect'),previous=select.value;
+  select.replaceChildren(new Option('This week',''));
+  Object.keys(loadHistory()).sort().reverse().forEach(key=>select.add(new Option('Week of '+key,key)));
+  select.value=previous;
+  if(select.selectedIndex<0)select.value='';
+}
+function formatHours(minutes){
+  const h=Math.floor(minutes/60),m=minutes%60;
+  return (h?h+'h':'')+(h&&m?' ':'')+(m||!h?m+'m':'');
+}
+function addTask(name,minutes,day){
+  const clean=name.trim();
+  const duration=Number(minutes);
+  if(!clean||!Number.isFinite(duration)||duration<5||duration>600)return;
+  tasks.push({id:Date.now()+Math.random(),name:clean,minutes:duration,done:false,start:null,end:null,day:Number(day)});
+  autoArrange();saveTasks();renderTasks();updateTimerTaskOptions();
+  document.getElementById('evaluation').classList.remove('show');
+  document.getElementById('evaluation').textContent='';
+}
+document.getElementById('addTaskForm').addEventListener('submit',function(event){
+  event.preventDefault();
+  const input=document.getElementById('newTask');
+  const duration=document.getElementById('newTaskMinutes');
+  addTask(input.value,duration.value,document.getElementById('newTaskDay').value);
+  input.value='';duration.value='60';input.focus();
+});
+function toggleTask(id){
+  const task=tasks.find(item=>item.id===id);
+  if(task)task.done=!task.done;
+  saveTasks();renderTasks();
+}
+function deleteTask(id){
+  tasks=tasks.filter(item=>item.id!==id);
+  autoArrange();saveTasks();renderTasks();updateTimerTaskOptions();
+  document.getElementById('evaluation').classList.remove('show');
+}
+function timeToMinutes(value){
+  if(!value)return NaN;
+  const parts=value.split(':').map(Number);
+  return parts[0]*60+parts[1];
+}
+function formatTime(total){
+  const h=Math.floor(total/60)%24,m=total%60;
+  const suffix=h>=12?'PM':'AM';
+  const hour=h%12||12;
+  return String(hour).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+suffix;
+}
+function isScheduled(task){return task.start!==null&&task.start!==undefined;}
+function arrangeSchedule(){
+  const start=timeToMinutes(document.getElementById('studyStart').value);
+  const finish=timeToMinutes(document.getElementById('studyEnd').value);
+  const box=document.getElementById('scheduleList');
+  document.getElementById('evaluation').classList.remove('show');
+  if(!tasks.length){box.innerHTML='<div class="empty-state">Add at least one subject first.</div>';return;}
+  if(!Number.isFinite(start)||!Number.isFinite(finish)||finish<=start){
+    box.innerHTML='<div class="empty-state">Choose a valid start and finish time. Finish time must be later.</div>';return;
+  }
+  autoArrange();
+  saveTasks();renderTasks();
+}
+function autoArrange(){
+  const start=timeToMinutes(document.getElementById('studyStart').value);
+  const finish=timeToMinutes(document.getElementById('studyEnd').value);
+  if(!Number.isFinite(start)||!Number.isFinite(finish)||finish<=start)return;
+  localStorage.setItem(TIMES_KEY,JSON.stringify([document.getElementById('studyStart').value,document.getElementById('studyEnd').value]));
+  WEEK_ORDER.forEach(day=>{
+    let cursor=start,studySinceBreak=0;
+    tasks.filter(task=>task.day===day).forEach(task=>{
+      const pause=studySinceBreak>=50?10:0;
+      const begin=cursor+pause,end=begin+Number(task.minutes);
+      if(end>finish){task.start=null;task.end=null;return;}
+      task.start=begin;task.end=end;cursor=end;
+      studySinceBreak=(pause?0:studySinceBreak)+Number(task.minutes);
+    });
+  });
+}
+function renderSchedule(){
+  let html='';
+  WEEK_ORDER.forEach(day=>{
+    const list=tasks.filter(task=>task.day===day&&isScheduled(task)).sort((a,b)=>a.start-b.start);
+    if(!list.length)return;
+    html+='<div class="day-title">'+DAY_NAMES[day]+'</div>';
+    let previousEnd=null;
+    list.forEach(task=>{
+      if(previousEnd!==null&&task.start-previousEnd===10)html+='<div class="schedule-item schedule-break"><span class="schedule-time">'+formatTime(previousEnd)+'</span><span>☕ 10-minute break</span></div>';
+      html+='<div class="schedule-item"><span class="schedule-time">'+formatTime(task.start)+' – '+formatTime(task.end)+'</span><span>'+escapeHTML(task.name)+'<small class="task-meta">'+task.minutes+' minutes</small></span><span>'+(task.done?'✓ Done':'📚')+'</span></div>';
+      previousEnd=task.end;
+    });
+  });
+  const waiting=tasks.filter(task=>!isScheduled(task));
+  if(html&&waiting.length)html+='<p class="help">Not on the timetable yet: '+waiting.map(task=>escapeHTML(task.name)+' ('+DAY_NAMES[task.day]+')').join(', ')+'. Press Arrange again; if it still does not fit, add more time or shorten it.</p>';
+  if(!html)html='<div class="empty-state">'+(tasks.length?'Press “Arrange my week”. A subject longer than your free time will not fit.':'Add your subjects, then arrange your week.')+'</div>';
+  document.getElementById('scheduleList').innerHTML=html;
+}
+function renderWeekChart(){
+  const chart=document.getElementById('weekChart');
+  updateWeekOptions();
+  const chosen=document.getElementById('weekSelect').value;
+  const source=chosen?loadHistory()[chosen]:tasks;
+  const scheduled=source.filter(isScheduled);
+  const sum=list=>list.reduce((total,task)=>total+Number(task.minutes),0);
+  document.getElementById('weekTotal').textContent='Planned: '+formatHours(sum(scheduled))+' · Completed: '+formatHours(sum(scheduled.filter(task=>task.done)));
+  let first=timeToMinutes(document.getElementById('studyStart').value);
+  let last=timeToMinutes(document.getElementById('studyEnd').value);
+  if(!Number.isFinite(first)||!Number.isFinite(last)||last<=first){first=960;last=1260;}
+  scheduled.forEach(task=>{first=Math.min(first,task.start);last=Math.max(last,task.end);});
+  first=Math.floor(first/60)*60;last=Math.ceil(last/60)*60;
+  const scale=1.2,height=(last-first)*scale,today=chosen?-1:new Date().getDay();
+  const names=[...new Set(source.map(task=>task.name.toLowerCase()))];
+  let html='<div></div>'+WEEK_ORDER.map(day=>'<div class="week-day'+(day===today?' today':'')+'">'+DAY_NAMES[day].slice(0,3)+'<small>'+(scheduled.some(task=>task.day===day)?formatHours(sum(scheduled.filter(task=>task.day===day))):'')+'</small></div>').join('');
+  html+='<div class="week-hours" style="height:'+height+'px">';
+  for(let t=first;t<=last;t+=60)html+='<span class="week-hour" style="top:'+(t-first)*scale+'px">'+formatTime(t).replace(':00','')+'</span>';
+  html+='</div>';
+  WEEK_ORDER.forEach(day=>{
+    html+='<div class="week-col'+(day===today?' today':'')+'" style="height:'+height+'px;--hour:'+60*scale+'px">';
+    scheduled.filter(task=>task.day===day).forEach(task=>{
+      const color=BLOCK_COLORS[names.indexOf(task.name.toLowerCase())%BLOCK_COLORS.length];
+      const label=escapeHTML(task.name),time=formatTime(task.start)+' – '+formatTime(task.end);
+      html+='<div class="week-block'+(task.done?' done':'')+'" title="'+label+' · '+time+'" style="top:'+(task.start-first)*scale+'px;height:'+Math.max(6,(task.end-task.start)*scale-2)+'px;background:'+color+'">'+label+'<small>'+formatTime(task.start)+'</small></div>';
+    });
+    html+='</div>';
+  });
+  chart.innerHTML=html;
+  if(!chosen){
+    const line=document.createElement('div');
+    line.className='now-line';line.id='nowLine';line.dataset.first=first;line.dataset.last=last;
+    chart.querySelector('.week-col.today').appendChild(line);
+  }
+  updateClock();
+}
+// The app reads the day and time from the device clock.
+let shownDay=new Date().getDay();
+function updateClock(){
+  const date=new Date(),minutes=date.getHours()*60+date.getMinutes();
+  document.getElementById('todayDate').textContent=date.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const line=document.getElementById('nowLine');
+  if(line){
+    const first=Number(line.dataset.first),last=Number(line.dataset.last);
+    line.style.display=minutes>=first&&minutes<=last?'block':'none';
+    line.style.top=(minutes-first)*1.2+'px';
+  }
+  const todays=tasks.filter(task=>task.day===date.getDay()&&isScheduled(task)&&!task.done).sort((a,b)=>a.start-b.start);
+  const current=todays.find(task=>task.start<=minutes&&minutes<task.end);
+  const next=todays.find(task=>task.start>minutes);
+  document.getElementById('nowNext').textContent=current?'📖 Now: '+current.name+' (until '+formatTime(current.end)+')':next?'⏭ Next: '+next.name+' at '+formatTime(next.start):'🌙 Nothing else on your timetable today';
+}
+function checkClock(){
+  if(!currentProfile)return;
+  const day=new Date().getDay();
+  if(day!==shownDay){
+    shownDay=day;rollWeek();
+    document.getElementById('newTaskDay').value=String(day);
+    document.getElementById('evaluation').classList.remove('show');
+    renderTasks();
+  }else updateClock();
+}
+setInterval(checkClock,1000);
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function evaluateDay(){
+  const panel=document.getElementById('evaluation');
+  const todays=tasks.filter(task=>task.day===new Date().getDay());
+  if(!todays.length){panel.innerHTML='You have no subjects planned for today. Add one, then come back for your review.';panel.classList.add('show');return;}
+  const total=todays.length,done=todays.filter(task=>task.done).length;
+  const percent=Math.round(done/total*100);
+  let title,message;
+  if(percent===100){title='Amazing work! ✨';message='You completed everything you planned. Celebrate your effort and give yourself time to rest.';}
+  else if(percent>=70){title='Great progress! 💜';message='You completed most of your plan. Review the remaining subjects and move them to your next study session.';}
+  else if(percent>=40){title='You made a start 🌱';message='Some progress is still progress. Think about what interrupted your plan and make the next one more realistic.';}
+  else{title='A fresh start is okay 🌷';message='Today did not go as planned, and that is okay. Choose one small priority for your next session and try again.';}
+  const pending=todays.filter(task=>!task.done).map(task=>escapeHTML(task.name));
+  panel.innerHTML='<strong>'+title+'</strong><p>Your result: <strong>'+done+' / '+total+' subjects — '+percent+'%</strong></p><p>'+message+'</p>'+(pending.length?'<p>Still not completed: '+pending.join('، ')+'</p>':'<p>Nothing left on your list. Well done!</p>');
+  panel.classList.add('show');
+}
+function renderTasks(){
+  const list=document.getElementById('taskList');
+  list.replaceChildren();
+  if(tasks.length===0){
+    const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Your list is clear. Add your first subject above ✨';list.appendChild(empty);
+  }
+  tasks.forEach(task=>{
+    const row=document.createElement('div');row.className='task-row'+(task.done?' done':'');
+    const check=document.createElement('input');check.type='checkbox';check.checked=task.done;check.setAttribute('aria-label','Mark subject complete');check.addEventListener('change',()=>toggleTask(task.id));
+    const wrapper=document.createElement('span');wrapper.className='task-name';
+    const name=document.createElement('span');name.textContent=task.name;
+    const meta=document.createElement('small');meta.className='task-meta';meta.textContent=DAY_NAMES[task.day]+' · '+(task.minutes||60)+' minutes'+(task.start!==null&&task.start!==undefined?' · '+formatTime(task.start)+' – '+formatTime(task.end):'');
+    wrapper.append(name,meta);
+    const remove=document.createElement('button');remove.className='delete-task';remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Delete subject');remove.addEventListener('click',()=>deleteTask(task.id));
+    row.append(check,wrapper,remove);list.appendChild(row);
+  });
+  const total=tasks.length,done=tasks.filter(task=>task.done).length,progress=total?Math.round(done/total*100):0;
+  document.getElementById('totalTasks').textContent=total;
+  document.getElementById('doneTasks').textContent=done;
+  document.getElementById('progressNumber').textContent=progress+'%';
+  document.getElementById('progressFill').style.width=progress+'%';
+  updateTimerTaskOptions();
+  renderSchedule();
+  renderWeekChart();
+}
+
+function updateTimerTaskOptions(){
+  const select=document.getElementById('timerTask');
+  if(!select)return;
+  const previous=select.value;
+  select.innerHTML='';
+  const available=tasks.filter(task=>!task.done);
+  if(!available.length){select.add(new Option('No unfinished subjects yet',''));timerRemaining=timerInterval?timerRemaining:3600;updateTimerDisplay();return;}
+  available.forEach(task=>select.add(new Option(task.name+' · '+DAY_NAMES[task.day],String(task.id))));
+  if(available.some(task=>String(task.id)===previous))select.value=previous;
+  else if(!timerInterval){select.value=String(available[0].id);setTimerFromSelectedTask();}
+}
+function setTimerFromSelectedTask(){
+  const id=document.getElementById('timerTask')?.value;
+  const task=tasks.find(item=>String(item.id)===id);
+  if(task&&!timerInterval&&timerMode==='study'){timerRemaining=task.minutes*60;updateTimerDisplay();}
+}
+document.getElementById('timerTask').addEventListener('change',()=>{
+  if(timerInterval){pauseFocusTimer();}
+  timerMode='study';setTimerFromSelectedTask();
+  document.getElementById('timerStatus').textContent='Ready to focus ✨';
+});
+function updateTimerDisplay(){
+  const seconds=Math.max(0,Math.ceil(timerRemaining));
+  const mins=Math.floor(seconds/60),secs=seconds%60;
+  document.getElementById('timerDisplay').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+}
+function playSoftNotification(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    audioContext=audioContext||new AudioCtx();
+    if(audioContext.state==='suspended')audioContext.resume();
+    [660,880].forEach((frequency,index)=>{
+      const oscillator=audioContext.createOscillator();
+      const gain=audioContext.createGain();
+      oscillator.type='sine';oscillator.frequency.value=frequency;
+      gain.gain.setValueAtTime(0.0001,audioContext.currentTime+index*.22);
+      gain.gain.exponentialRampToValueAtTime(0.12,audioContext.currentTime+index*.22+.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+index*.22+.28);
+      oscillator.connect(gain);gain.connect(audioContext.destination);
+      oscillator.start(audioContext.currentTime+index*.22);oscillator.stop(audioContext.currentTime+index*.22+.3);
+    });
+  }catch(error){console.warn('Audio notification unavailable',error);}
+}
+function stopTimerInterval(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}timerEndsAt=null;}
+function tickFocusTimer(){
+  timerRemaining=Math.max(0,Math.ceil((timerEndsAt-Date.now())/1000));updateTimerDisplay();
+  if(timerRemaining<=0){
+    stopTimerInterval();playSoftNotification();
+    document.getElementById('timerStatus').textContent=timerMode==='break'?'Break finished — ready to focus again ✨':'Session finished — take a little break 💜';
+    document.getElementById('timerStart').textContent='Start again';
+  }
+}
+function startFocusTimer(){
+  if(timerInterval)return;
+  if(timerRemaining<=0)setTimerFromSelectedTask();
+  if(timerRemaining<=0||!Number.isFinite(timerRemaining)){document.getElementById('timerStatus').textContent='Choose a subject first.';return;}
+  if(timerMode==='study'&&!document.getElementById('timerTask').value){document.getElementById('timerStatus').textContent='Add and choose a subject first.';return;}
+  try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){audioContext=audioContext||new AudioCtx();audioContext.resume();}}catch{}
+  timerEndsAt=Date.now()+timerRemaining*1000;
+  timerInterval=setInterval(tickFocusTimer,250);
+  document.getElementById('timerStatus').textContent=timerMode==='break'?'Break time — relax a little ☕':'Focus time — you can do it ✨';
+  document.getElementById('timerStart').textContent='Running';
+}
+function pauseFocusTimer(){
+  if(!timerInterval)return;
+  timerRemaining=Math.max(0,Math.ceil((timerEndsAt-Date.now())/1000));stopTimerInterval();updateTimerDisplay();
+  document.getElementById('timerStatus').textContent='Paused';document.getElementById('timerStart').textContent='Resume';
+}
+function resetFocusTimer(){
+  stopTimerInterval();timerMode='study';setTimerFromSelectedTask();
+  if(!document.getElementById('timerTask').value)timerRemaining=3600;
+  updateTimerDisplay();document.getElementById('timerStatus').textContent='Timer reset — ready when you are ✨';document.getElementById('timerStart').textContent='Start';
+}
+function startBreakTimer(){
+  stopTimerInterval();timerMode='break';timerRemaining=600;updateTimerDisplay();
+  document.getElementById('timerStatus').textContent='10-minute break — enjoy a reset ☕';document.getElementById('timerStart').textContent='Start break';startFocusTimer();
+}
+function markTimerTaskDone(){
+  const id=document.getElementById('timerTask').value;
+  const task=tasks.find(item=>String(item.id)===id);
+  if(!task){document.getElementById('timerStatus').textContent='Choose a subject first.';return;}
+  task.done=true;saveTasks();renderTasks();document.getElementById('timerStatus').textContent='Subject marked complete. Well done! ✨';
+}
+
+function logout(){
+  stopTimerInterval();timerMode='study';currentProfile=null;tasks=[];
+  localStorage.setItem(LOGOUT_KEY,'1');
+  showPage('home');
+}
+document.getElementById('contactForm').addEventListener('submit',function(event){
+  event.preventDefault();
+  document.getElementById('contactResult').textContent='Thank you for your suggestion! This demo does not send messages online yet.';
+  this.reset();
+});
+document.getElementById('weekSelect').addEventListener('change',renderWeekChart);
+['studyStart','studyEnd'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
+  if(!currentProfile)return;
+  autoArrange();saveTasks();renderTasks();
+}));
+// Refresh the day and time as soon as the user comes back to the app.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkClock();});
+// Restore saved study times, then open the saved profile automatically (unless the user logged out).
+try{
+  const times=JSON.parse(localStorage.getItem(TIMES_KEY));
+  if(times){document.getElementById('studyStart').value=times[0];document.getElementById('studyEnd').value=times[1];}
+}catch{}
+if(savedProfile()){
+  document.getElementById('newProfileBtn').classList.remove('hidden');
+  if(!localStorage.getItem(LOGOUT_KEY))openProfile(savedProfile());
+}
+</script>
+</body>
+</html>
+
